@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM Pépinière - Démonstration</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Oranienbaum&family=Quattrocento+Sans:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Quattrocento Sans', sans-serif;
+            background-color: #1A2E2A;
+        }
+        .font-display {
+            font-family: 'Oranienbaum', serif;
+        }
+        .nav-item {
+            transition: all 0.3s ease;
+        }
+        .nav-item:hover {
+            background-color: rgba(110, 141, 127, 0.2);
+        }
+        .nav-item.active {
+            background-color: rgba(110, 141, 127, 0.3);
+            border-left: 4px solid #6E8D7F;
+        }
+        .table-row:hover {
+            background-color: rgba(110, 141, 127, 0.1);
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body class="bg-[#1A2E2A] text-[#F3F3F3] h-screen overflow-hidden">
+    
+    <!-- Header -->
+    <header class="bg-[#1A2E2A] border-b border-[#6E8D7F]/30 px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-4">
+            <i class="fas fa-seedling text-3xl text-[#6E8D7F]"></i>
+            <h1 class="font-display text-2xl font-bold text-[#F3F3F3]">CRM Pépinière</h1>
+        </div>
+        <div class="flex items-center gap-4">
+            <div class="text-right">
+                <p class="text-sm text-[#D7C4B2]">Bienvenue</p>
+                <p class="text-base font-semibold text-[#F3F3F3]">Admin</p>
+            </div>
+            <i class="fas fa-user-circle text-3xl text-[#6E8D7F]"></i>
+        </div>
+    </header>
+
+    <div class="flex h-[calc(100vh-80px)]">
+        <!-- Sidebar -->
+        <nav class="w-64 bg-[#1A2E2A] border-r border-[#6E8D7F]/30 p-4">
+            <ul class="space-y-2">
+                <li>
+                    <a href="#" class="nav-item active flex items-center gap-3 px-4 py-3 rounded-lg text-[#F3F3F3]" onclick="showSection('clients')">
+                        <i class="fas fa-users text-[#6E8D7F] w-5"></i>
+                        <span>Clients</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-[#F3F3F3]" onclick="showSection('plantes')">
+                        <i class="fas fa-leaf text-[#6E8D7F] w-5"></i>
+                        <span>Catalogue Plantes</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-[#F3F3F3]" onclick="showSection('ventes')">
+                        <i class="fas fa-shopping-cart text-[#6E8D7F] w-5"></i>
+                        <span>Ventes & Devis</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-[#F3F3F3]" onclick="showSection('dashboard')">
+                        <i class="fas fa-chart-bar text-[#6E8D7F] w-5"></i>
+                        <span>Tableau de Bord</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-6 overflow-auto">
+            
+            <!-- Clients Section -->
+            <div id="clients-section" class="section">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="font-display text-3xl font-bold text-[#F3F3F3]">Gestion des Clients</h2>
+                    <button onclick="openModal('add-client-modal')" class="bg-[#6E8D7F] hover:bg-[#6E8D7F]/80 text-white px-4 py-2 rounded-lg flex items-center gap-2">
+                        <i class="fas fa-plus"></i>
+                        Ajouter un Client
+                    </button>
+                </div>
+
+                <!-- Search Bar -->
+                <div class="mb-6">
+                    <div class="relative max-w-md">
+                        <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-[#D7C4B2]"></i>
+                        <input type="text" placeholder="Rechercher un client..." class="w-full pl-10 pr-4 py-2 bg-[#1A2E2A] border border-[#6E8D7F]/30 rounded-lg text-[#F3F3F3] placeholder-[#D7C4B2] focus:outline-none focus:border-[#6E8D7F]">
+                    </div>
+                </div>
+
+                <!-- Clients Table -->
+                <div class="bg-[#1A2E2A] border border-[#6E8D7F]/30 rounded-lg overflow-hidden">
+                    <table class="w-full">
+                        <thead class="bg-[#6E8D7F]/20">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-sm font-semibold text-[#F3F3F3]">Nom</th>
+                                <th class="px-6 py-3 text-left text-sm font-semibold text-[#F3F3F3]">Email</th>
+                                <th class="px-6 py-3 text-left text-sm font-semibold text-[#F3F3F3]">Téléphone</th>
+                                <th class="px-6 py-3 text-left text-sm font-semibold text-[#F3F3F3]">Type</th>
+                                <th class="px-6 py-3 text-left text-sm font-semibold text-[#F3F3F3]">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="table-row border-t border-[#6E8D7F]/20">
+                                <td class="px-6 py-4 text-sm text-[#F3F3F3]">Martin Dubois</td>
+                                <td class="px-6 py-4 text-sm text-[#D7C4B2]">martin.dubois@email.fr</td>
+                                <td class="px-6 py-4 text-sm text-[#D7C4B2]">06 12 34 56 78</td>
+                                <td class="px-6 py-4">
+                                    <span class="px-2 py-1 bg-[#6E8D7F]/20 text-[#6E8D7F] text-xs rounded-full">Particulier</span>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex gap-2">
+                                        <button class="text-[#6E8D7F] hover:text-[#6E8D7F]/80">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="text-[#A95C45] hover:text-[#A95C45]/80">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="text-[#D7C4B2] hover:text-[#D7C4B2]/80">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr class="table-row border-t border-[#6E8D7F]/20">
+                                <td class="px-6 py-4 text-sm text-[#F3F3F3]">Sophie Lefevre</td>
+                                <td class="px-6 py-4 text-sm text-[#D7C4B2]">sophie.lefevre@paysage.com</td>
+                                <td class="px-6 py-4 text-sm text-[#D7C4B2]">06 98 76 54 32</td>
+                                <td class="px-6 py-4">
+                                    <span class="px-2 py-1 bg-[#A95C45]/20 text-[#A95C45] text-xs rounded-full">Paysagiste</span>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex gap-2">
+                                        <button class="text-[#6E8D7F] hover:text-[#6E8D7F]/80">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="text-[#A95C45] hover:text-[#A95C45]/80">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="text-[#D7C4B2] hover:text-[#D7C4B2]/80">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr class="table-row border-t border-[#6E8D7F]/20">
+                                <td class="px-6 py-4 text-sm text-[#F3F3F3]">Jean Moreau</td>
+                                <td class="px-6 py-4 text-sm text-[#D7C4B2]">jean.moreau@entreprise.fr</td>
+                                <td class="px-6 py-4 text-sm text-[#D7C4B2]">01 23 45 67 89</td>
+                                <td class="px-6 py-4">
+                                    <span class="px-2 py-1 bg-[#D7C4B2]/20 text-[#D7C4B2] text-xs rounded-full">Professionnel</span>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex gap-2">
+                                        <button class="text-[#6E8D7F] hover:text-[#6E8D7F]/80">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="text-[#A95C45] hover:text-[#A95C45]/80">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="text-[#D7C4B2] hover:text-[#D7C4B2]/80">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Plantes Section -->
+            <div id="plantes-section" class="section hidden">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="font-display text-3xl font-bold text-[#F3F3F3]">Catalogue de Plantes</h2>
+                    <button onclick="openModal('add-plante-modal')" class="bg-[#6E8D7F] hover:bg-[#6E8D7F]/80 text-white px-4 py-2 rounded-lg flex items-center gap-2">
+                        <i class="fas fa-plus"></i>
+                        Ajouter une Plante
+                    </button>
+                </div>
+
+                <!-- Stock Alert -->
+                <div class="bg-[#A95C45]/20 border border-[#A95C45]/50 rounded-lg p-4 mb-6">
+                    <div class="flex items-center gap-3">
+                        <i class="fas fa-exclamation-triangle text-[#A95C45]"></i>
+                        <div>
+                            <p class="text-sm font-semibold text-[#F3F3F3]">Stock Faible</p>
+                            <p class="text-sm text-[#D7C4B2]">3 plantes ont un stock inférieur à 5 unités</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Plantes Table -->
+                <div class="bg-[#1A2E2A] border border-[#6E8D7F]/30 rounded-lg overflow-hidden">
+                    <table class="w-full">
+                        <thead class="bg-[#6E8D7F]/20">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-sm font-semibold text-[#F3F3F3]">Plante</th>
+                                <th class="px-6 py-3 text-left text-sm font-semibold text-[#F3F3F3]">Prix</th>
+                                <th class="px-6 py-3 text-left text-sm font-semibold text-[#F3F3F3]">Stock</th>
+                                <th class="px-6 py-3 text-left text-sm font-semibold text-[#F3F3F3]">Visible</th>
+                                <th class="px-6 py-3 text-left text-sm font-semibold text-[#F3F3F3]">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="table-row border-t border-[#6E8D7F]/20">
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 bg-[#6E8D7F]/20 rounded-lg flex items-center justify-center">
+                                            <i class="fas fa-leaf text-[#6E8D7F]"></i>
+                                        </div>
+                                        <div>
+                                            <p class="text-sm font-semibold text-[#F3F3F3]">Lavande</p>
+                                            <p class="text-xs text-[#D7C4B2]">Lavandula angustifolia</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 text-sm text-[#F3F3F3]">12,50 €</td>
+                                <td class="px-6 py-4">
+                                    <span class="px-2 py-1 bg-[#6E8D7F]/20 text-[#6E8D7F] text-xs rounded-full">15</span>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <i class="fas fa-check-circle text-[#6E8D7F]"></i>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex gap-2">
+                                        <button class="text-[#6E8D7F] hover:text-[#6E8D7F]/80">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="text-[#A95C45] hover:text-[#A95C45]/80">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="text-[#D7C4B2] hover:text-[#D7C4B2]/80">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr class="table-row border-t border-[#6E8D7F]/20">
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 bg-[#A95C45]/20 rounded-lg flex items-center justify-center">
+                                            <i class="fas fa-leaf text-[#A95C45]"></i>
+                                        </div>
+                                        <div>
+                                            <p class="text-sm font-semibold text-[#F3F3F3]">Rose</p>
+                                            <p class="text-xs text-[#D7C4B2]">Rosa gallica</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 text-sm text-[#F3F3F3]">15,00 €</td>
+                                <td class="px-6 py-4">
+                                    <span class="px-2 py-1 bg-[#A95C45]/20 text-[#A95C45] text-xs rounded-full">3</span>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <i class="fas fa-check-circle text-[#6E8D7F]"></i>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex gap-2">
+                                        <button class="text-[#6E8D7F] hover:text-[#6E8D7F]/80">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="text-[#A95C45] hover:text-[#A95C45]/80">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="text-[#D7C4B2] hover:text-[#D7C4B2]/80">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr class="table-row border-t border-[#6E8D7F]/20">
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 bg-[#D7C4B2]/20 rounded-lg flex items-center justify-center">
+                                            <i class="fas fa-leaf text-[#D7C4B2]"></i>
+                                        </div>
+                                        <div>
+                                            <p class="text-sm font-semibold text-[#F3F3F3]">Jasmin</p>
+                                            <p class="text-xs text-[#D7C4B2]">Jasminum officinale</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 text-sm text-[#F3F3F3]">18,00 €</td>
+                                <td class="px-6 py-4">
+                                    <span class="px-2 py-1 bg-[#6E8D7F]/20 text-[#6E8D7F] text-xs rounded-full">8</span>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <i class="fas fa-times-circle text-[#D7C4B2]"></i>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex gap-2">
+                                        <button class="text-[#6E8D7F] hover:text-[#6E8D7F]/80">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="text-[#A95C45] hover:text-[#A95C45]/80">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="text-[#D7C4B2] hover:text-[#D7C4B2]/80">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Ventes Section -->
+            <div id="ventes-section" class="section hidden">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="font-display text-3xl font-bold text-[#F3F3F3]">Ventes & Devis</h2>
+                    <button onclick="openModal('add-vente-modal')" class="bg-[#6E8D7F] hover:bg-[#6E8D7F]/80 text-white px-4 py-2 rounded-lg flex items-center gap-2">
+                        <i class="fas fa-plus"></i>
+                        Nouvelle Vente
+                    </button>
+                </div>
+
+                <!-- Filter Buttons -->
+                <div class="flex gap-2 mb-6">
+                    <button class="px-4 py-2 bg-[#6E8D7F] text-white rounded-lg text-sm">Tous</button>
+                    <button class="px-4 py-2 bg-[#D7C4B2]/20 text-[#D7C4B2] rounded-lg text-sm">Devis</button>
+                    <button class="px-4 py-2 bg-[#D7C4B2]/20 text-[#D7C4B2] rounded-lg text-sm">Commandé</button>
+                    <button class="px-4 py-2 bg-[#D7C4B2]/20 text-[#D7C4B2] rounded-lg text-sm">Facturé</button>
+                    <button class="px-4 py-2 bg-[#D7C4B2]/20 text-[#D7C4B2] rounded-lg text-sm">Payé</button>
+                </div>
+
+                <!-- Ventes Table -->
+                <div class="bg-[#1A2E2A] border border-[#6E8D7F]/30 rounded-lg overflow-hidden">
+                    <table class="w-full">
+                        <thead class="bg-[#6E8D7F]/20">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-sm font-semibold text-[#F3F3F3]">Client</th>
+                                <th class="px-6 py-3 text-left text-sm font-semibold text-[#F3F3F3]">Date</th>
+                                <th class="px-6 py-3 text-left text-sm font-semibold text-[#F3F3F3]">Montant</th>
+                                <th class="px-6 py-3 text-left text-sm font-semibold text-[#F3F3F3]">Statut</th>
+                                <th class="px-6 py-3 text-left text-sm font-semibold text-[#F3F3F3]">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="table-row border-t border-[#6E8D7F]/20">
+                                <td class="px-6 py-4 text-sm text-[#F3F3F3]">Martin Dubois</td>
+                                <td class="px-6 py-4 text-sm text-[#D7C4B2]">14/01/2026</td>
+                                <td class="px-6 py-4 text-sm text-[#F3F3F3]">67,50 €</td>
+                                <td class="px-6 py-4">
+                                    <span class="px-2 py-1 bg-[#D7C4B2]/20 text-[#D7C4B2] text-xs rounded-full">Devis</span>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex gap-2">
+                                        <button class="text-[#6E8D7F] hover:text-[#6E8D7F]/80">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="text-[#A95C45] hover:text-[#A95C45]/80">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="text-[#6E8D7F] hover:text-[#6E8D7F]/80">
+                                            <i class="fas fa-check"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr class="table-row border-t border-[#6E8D7F]/20">
+                                <td class="px-6 py-4 text-sm text-[#F3F3F3]">Sophie Lefevre</td>
+                                <td class="px-6 py-4 text-sm text-[#D7C4B2]">12/01/2026</td>
+                                <td class="px-6 py-4 text-sm text-[#F3F3F3]">125,00 €</td>
+                                <td class="px-6 py-4">
+                                    <span class="px-2 py-1 bg-[#6E8D7F]/20 text-[#6E8D7F] text-xs rounded-full">Commandé</span>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex gap-2">
+                                        <button class="text-[#6E8D7F] hover:text-[#6E8D7F]/80">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="text-[#A95C45] hover:text-[#A95C45]/80">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="text-[#6E8D7F] hover:text-[#6E8D7F]/80">
+                                            <i class="fas fa-file-invoice"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Dashboard Section -->
+            <div id="dashboard-section" class="section hidden">
+                <h2 class="font-display text-3xl font-bold text-[#F3F3F3] mb-6">Tableau de Bord</h2>
+                
+                <!-- Stats Cards -->
+                <div class="grid grid-cols-4 gap-4 mb-6">
+                    <div class="bg-[#6E8D7F]/20 p-4 rounded-lg text-center">
+                        <i class="fas fa-users text-3xl text-[#6E8D7F] mb-2"></i>
+                        <p class="text-2xl font-bold text-[#F3F3F3]">24</p>
+                        <p class="text-sm text-[#D7C4B2]">Clients</p>
+                    </div>
+                    <div class="bg-[#A95C45]/20 p-4 rounded-lg text-center">
+                        <i class="fas fa-leaf text-3xl text-[#A95C45] mb-2"></i>
+                        <p class="text-2xl font-bold text-[#F3F3F3]">18</p>
+                        <p class="text-sm text-[#D7C4B2]">Plantes</p>
+                    </div>
+                    <div class="bg-[#D7C4B2]/20 p-4 rounded-lg text-center">
+                        <i class="fas fa-shopping-cart text-3xl text-[#D7C4B2] mb-2"></i>
+                        <p class="text-2xl font-bold text-[#F3F3F3]">12</p>
+                        <p class="text-sm text-[#D7C4B2]">Ventes</p>
+                    </div>
+                    <div class="bg-[#6E8D7F]/20 p-4 rounded-lg text-center">
+                        <i class="fas fa-euro-sign text-3xl text-[#6E8D7F] mb-2"></i>
+                        <p class="text-2xl font-bold text-[#F3F3F3]">1 250</p>
+                        <p class="text-sm text-[#D7C4B2]">CA (€)</p>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="bg-[#1A2E2A] border border-[#6E8D7F]/30 rounded-lg p-6">
+                    <h3 class="text-xl font-bold text-[#F3F3F3] mb-4">Activité Récente</h3>
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-3 p-3 bg-[#6E8D7F]/10 rounded-lg">
+                            <i class="fas fa-user-plus text-[#6E8D7F]"></i>
+                            <p class="text-sm text-[#F3F3F3]">Nouveau client ajouté : <strong>Martin Dubois</strong></p>
+                            <span class="text-xs text-[#D7C4B2] ml-auto">Il y a 2 heures</span>
+                        </div>
+                        <div class="flex items-center gap-3 p-3 bg-[#A95C45]/10 rounded-lg">
+                            <i class="fas fa-shopping-basket text-[#A95C45]"></i>
+                            <p class="text-sm text-[#F3F3F3]">Nouvelle commande : <strong>67,50 €</strong></p>
+                            <span class="text-xs text-[#D7C4B2] ml-auto">Il y a 5 heures</span>
+                        </div>
+                        <div class="flex items-center gap-3 p-3 bg-[#D7C4B2]/10 rounded-lg">
+                            <i class="fas fa-leaf text-[#D7C4B2]"></i>
+                            <p class="text-sm text-[#F3F3F3]">Stock mis à jour : <strong>Rose (3 unités)</strong></p>
+                            <span class="text-xs text-[#D7C4B2] ml-auto">Il y a 1 jour</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Client Modal -->
+    <div id="add-client-modal" class="modal">
+        <div class="bg-[#1A2E2A] border border-[#6E8D7F]/30 rounded-lg p-6 w-96">
+            <h3 class="text-xl font-bold text-[#F3F3F3] mb-4">Ajouter un Client</h3>
+            <form class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-[#D7C4B2] mb-1">Nom</label>
+                    <input type="text" class="w-full px-3 py-2 bg-[#1A2E2A] border border-[#6E8D7F]/30 rounded-lg text-[#F3F3F3] focus:outline-none focus:border-[#6E8D7F]">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-[#D7C4B2] mb-1">Prénom</label>
+                    <input type="text" class="w-full px-3 py-2 bg-[#1A2E2A] border border-[#6E8D7F]/30 rounded-lg text-[#F3F3F3] focus:outline-none focus:border-[#6E8D7F]">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-[#D7C4B2] mb-1">Email</label>
+                    <input type="email" class="w-full px-3 py-2 bg-[#1A2E2A] border border-[#6E8D7F]/30 rounded-lg text-[#F3F3F3] focus:outline-none focus:border-[#6E8D7F]">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-[#D7C4B2] mb-1">Type</label>
+                    <select class="w-full px-3 py-2 bg-[#1A2E2A] border border-[#6E8D7F]/30 rounded-lg text-[#F3F3F3] focus:outline-none focus:border-[#6E8D7F]">
+                        <option>Particulier</option>
+                        <option>Professionnel</option>
+                        <option>Paysagiste</option>
+                    </select>
+                </div>
+                <div class="flex gap-3 mt-6">
+                    <button type="button" onclick="closeModal('add-client-modal')" class="flex-1 px-4 py-2 border border-[#D7C4B2]/30 text-[#D7C4B2] rounded-lg hover:bg-[#D7C4B2]/10">
+                        Annuler
+                    </button>
+                    <button type="submit" class="flex-1 px-4 py-2 bg-[#6E8D7F] text-white rounded-lg hover:bg-[#6E8D7F]/80">
+                        Ajouter
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Plante Modal -->
+    <div id="add-plante-modal" class="modal">
+        <div class="bg-[#1A2E2A] border border-[#6E8D7F]/30 rounded-lg p-6 w-96">
+            <h3 class="text-xl font-bold text-[#F3F3F3] mb-4">Ajouter une Plante</h3>
+            <form class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-[#D7C4B2] mb-1">Nom commun</label>
+                    <input type="text" class="w-full px-3 py-2 bg-[#1A2E2A] border border-[#6E8D7F]/30 rounded-lg text-[#F3F3F3] focus:outline-none focus:border-[#6E8D7F]">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-[#D7C4B2] mb-1">Nom scientifique</label>
+                    <input type="text" class="w-full px-3 py-2 bg-[#1A2E2A] border border-[#6E8D7F]/30 rounded-lg text-[#F3F3F3] focus:outline-none focus:border-[#6E8D7F]">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-[#D7C4B2] mb-1">Prix</label>
+                    <input type="number" step="0.01" class="w-full px-3 py-2 bg-[#1A2E2A] border border-[#6E8D7F]/30 rounded-lg text-[#F3F3F3] focus:outline-none focus:border-[#6E8D7F]">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-[#D7C4B2] mb-1">Stock</label>
+                    <input type="number" class="w-full px-3 py-2 bg-[#1A2E2A] border border-[#6E8D7F]/30 rounded-lg text-[#F3F3F3] focus:outline-none focus:border-[#6E8D7F]">
+                </div>
+                <div class="flex items-center gap-2">
+                    <input type="checkbox" id="visible" class="rounded">
+                    <label for="visible" class="text-sm text-[#D7C4B2]">Visible sur le site vitrine</label>
+                </div>
+                <div class="flex gap-3 mt-6">
+                    <button type="button" onclick="closeModal('add-plante-modal')" class="flex-1 px-4 py-2 border border-[#D7C4B2]/30 text-[#D7C4B2] rounded-lg hover:bg-[#D7C4B2]/10">
+                        Annuler
+                    </button>
+                    <button type="submit" class="flex-1 px-4 py-2 bg-[#6E8D7F] text-white rounded-lg hover:bg-[#6E8D7F]/80">
+                        Ajouter
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Vente Modal -->
+    <div id="add-vente-modal" class="modal">
+        <div class="bg-[#1A2E2A] border border-[#6E8D7F]/30 rounded-lg p-6 w-96">
+            <h3 class="text-xl font-bold text-[#F3F3F3] mb-4">Nouvelle Vente</h3>
+            <form class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-[#D7C4B2] mb-1">Client</label>
+                    <select class="w-full px-3 py-2 bg-[#1A2E2A] border border-[#6E8D7F]/30 rounded-lg text-[#F3F3F3] focus:outline-none focus:border-[#6E8D7F]">
+                        <option>Martin Dubois</option>
+                        <option>Sophie Lefevre</option>
+                        <option>Jean Moreau</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-[#D7C4B2] mb-1">Plante</label>
+                    <select class="w-full px-3 py-2 bg-[#1A2E2A] border border-[#6E8D7F]/30 rounded-lg text-[#F3F3F3] focus:outline-none focus:border-[#6E8D7F]">
+                        <option>Lavande - 12,50 €</option>
+                        <option>Rose - 15,00 €</option>
+                        <option>Jasmin - 18,00 €</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-[#D7C4B2] mb-1">Quantité</label>
+                    <input type="number" value="1" min="1" class="w-full px-3 py-2 bg-[#1A2E2A] border border-[#6E8D7F]/30 rounded-lg text-[#F3F3F3] focus:outline-none focus:border-[#6E8D7F]">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-[#D7C4B2] mb-1">Statut</label>
+                    <select class="w-full px-3 py-2 bg-[#1A2E2A] border border-[#6E8D7F]/30 rounded-lg text-[#F3F3F3] focus:outline-none focus:border-[#6E8D7F]">
+                        <option>Devis</option>
+                        <option>Commandé</option>
+                        <option>Facturé</option>
+                        <option>Payé</option>
+                    </select>
+                </div>
+                <div class="flex gap-3 mt-6">
+                    <button type="button" onclick="closeModal('add-vente-modal')" class="flex-1 px-4 py-2 border border-[#D7C4B2]/30 text-[#D7C4B2] rounded-lg hover:bg-[#D7C4B2]/10">
+                        Annuler
+                    </button>
+                    <button type="submit" class="flex-1 px-4 py-2 bg-[#6E8D7F] text-white rounded-lg hover:bg-[#6E8D7F]/80">
+                        Créer
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function showSection(sectionName) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.add('hidden');
+            });
+            
+            // Show selected section
+            document.getElementById(sectionName + '-section').classList.remove('hidden');
+            
+            // Update navigation
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.target.closest('.nav-item').classList.add('active');
+        }
+
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('show');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('show');
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('show');
+            }
+        }
+    </script>
+</body>
+</html>
